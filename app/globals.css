@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0e14;
+  --color-card: #151a23;
+  --color-line: #232b39;
+  --color-ink: #e6eaf2;
+  --color-mut: #8b95a7;
+  --color-bull: #10b981;
+  --color-bear: #ef4444;
+  --color-warn: #f59e0b;
+  --color-ai: #60a5fa;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+}
