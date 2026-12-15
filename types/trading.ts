@@ -14,7 +14,9 @@ export interface Asset {
   digits: number;
   pip: number;
   td: string;
-  sim: { base: number; vol: number; weekend: boolean };
+  contract: number;
+  quote: "USD" | "JPY";
+  sim: { base: number; vol: number; weekend: boolean; usd: number; risk: number };
 }
 
 export interface Candle {
@@ -128,4 +130,90 @@ export interface MarketResponse {
   tf: Timeframe;
   candles: Candle[];
   quotes: Quote[];
+}
+
+export type EventImpact = "high" | "medium" | "low";
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  currency: string;
+  time: string;
+  impact: EventImpact;
+  unit: string;
+  forecast: number | null;
+  previous: number | null;
+  actual: number | null;
+  history: number[];
+  origin: DataSource;
+}
+
+export interface ExpectedMove {
+  asset: AssetId;
+  pips: number;
+  ifBeat: "up" | "down";
+}
+
+export interface ScoredEvent extends CalendarEvent {
+  moves: ExpectedMove[];
+  note: string;
+  engine: Engine;
+}
+
+export interface CalendarResponse {
+  events: ScoredEvent[];
+  source: DataSource;
+  warnings: string[];
+}
+
+export type MistakeTag = "NO_STOP" | "POOR_RR" | "STOP_IGNORED" | "CUT_WINNER" | "OVERSIZED" | "REVENGE" | "OVERTRADING" | "OFF_SESSION";
+
+export interface Trade {
+  id: string;
+  asset: AssetId;
+  side: Side;
+  openedAt: string;
+  entry: number;
+  stop: number | null;
+  target: number | null;
+  exit: number;
+  lots: number;
+  notes: string;
+}
+
+export interface AnalyzedTrade extends Trade {
+  pnl: number;
+  r: number | null;
+  riskPct: number | null;
+  session: string;
+  tags: MistakeTag[];
+  equity: number;
+}
+
+export interface EdgeRow {
+  key: string;
+  n: number;
+  winRate: number;
+  net: number;
+  avgR: number | null;
+}
+
+export interface JournalStats extends EdgeRow {
+  profitFactor: number | null;
+  maxDrawdown: number;
+}
+
+export interface JournalReview {
+  summary: string;
+  strengths: string[];
+  leaks: string[];
+  rules: string[];
+  engine: Engine;
+}
+
+export interface MatrixResponse {
+  tf: Timeframe;
+  values: (number | null)[][];
+  samples: number;
+  sources: Record<AssetId, DataSource>;
 }

@@ -13,3 +13,9 @@ export const ago = (t: string | number, now = Date.now()) => {
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
   return `${Math.floor(s / 86400)}d`;
 };
+
+/** Accepts a decimal comma or spaces; returns NaN for empty input. */
+export const num = (s: string) => {
+  const v = s.replace(/\s/g, "").replace(",", ".");
+  return v ? Number(v) : NaN;
+};

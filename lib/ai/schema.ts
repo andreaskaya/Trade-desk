@@ -35,3 +35,21 @@ export const analysisSchema = z.object({
     invalidation: z.string().describe("Max 20 words"),
   }),
 });
+
+export const calendarSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      multiplier: z.number().describe("Expected 1h move as a multiple of H1 ATR, 0.2-4"),
+      note: z.string().describe("Max 20 words"),
+      beat: z.array(z.object({ asset: z.enum(ASSET_IDS), direction: z.enum(["up", "down"]) })),
+    }),
+  ),
+});
+
+export const reviewSchema = z.object({
+  summary: z.string().describe("Max 60 words"),
+  strengths: z.array(z.string()),
+  leaks: z.array(z.string()),
+  rules: z.array(z.string()).describe("Concrete rules to apply to the next trades"),
+});

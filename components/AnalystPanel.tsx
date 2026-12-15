@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { price } from "@/lib/format";
-import { Badge, Card, Meter, Skeleton, Tag } from "./ui";
+import { Badge, BTN, Card, Meter, Skeleton, Tag } from "./ui";
 import { zoneLabel } from "./zones";
 import type { Analysis, TradeSetup } from "@/types/trading";
 
@@ -62,6 +63,9 @@ export function AnalystPanel({ a, live }: { a?: Analysis; live?: number }) {
             <Meter value={s.confidence} color="bg-ai" label="Confidence" />
             <p className="mt-2">{s.thesis}</p>
             <p className="mt-1 text-xs text-mut">Invalid if: {s.invalidation}</p>
+            <Link href={`/risk?asset=${a.asset}&entry=${s.entry}&stop=${s.stop}`} className={`${BTN} mt-2`}>
+              Size this trade
+            </Link>
           </>
         ) : (
           <p>

@@ -30,18 +30,35 @@ const tradingTime = (t: number) => {
   return t - n * WEEKEND - Math.min(t - FIRST_CLOSE - n * WEEK, WEEKEND);
 };
 
-/** Deterministic, stateless fractal price path: same timestamp, same price. */
+const walk = (t: number, seed: number) =>
+  OCTAVES.reduce((n, p, i) => n + noise(t, p, seed + i * 101) * Math.sqrt(p / 86400), 0);
+
+const shared = new Map<number, [number, number]>();
+
+/** Common dollar and risk-appetite drivers so simulated assets co-move. */
+function factors(t: number): [number, number] {
+  let f = shared.get(t);
+  if (!f) {
+    if (shared.size > 60_000) shared.clear();
+    f = [walk(t, 4242), walk(t, 9393)];
+    shared.set(t, f);
+  }
+  return f;
+}
+
+/** Deterministic fractal price path: same timestamp, same price. */
 export function simPrice(a: Asset, t: number) {
   const seed = [...a.id].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 7) | 0;
   const tt = a.sim.weekend ? t : tradingTime(t);
-  const x = OCTAVES.reduce((n, p, i) => n + noise(tt, p, seed + i * 101) * Math.sqrt(p / 86400), 0);
+  const { usd, risk } = a.sim;
+  const [u, r] = factors(tradingTime(t));
+  const x = walk(tt, seed) * Math.sqrt(1 - usd * usd - risk * risk) + usd * u + risk * r;
   return a.sim.base * Math.exp(x * a.sim.vol);
 }
 
 const closed = (t: number) => {
-  const d = new Date(t * 1000);
-  const day = d.getUTCDay();
-  const h = d.getUTCHours();
+  const day = (Math.floor(t / 86400) + 4) % 7;
+  const h = Math.floor((t % 86400) / 3600);
   return day === 6 || (day === 5 && h >= 22) || (day === 0 && h < 22);
 };
 
@@ -53,7 +70,7 @@ function simBar(a: Asset, t: number, nowSec: number): Candle {
   if (hit) return hit;
   const end = Math.min(t + BAR, nowSec);
   const pts = [t];
-  for (let s = t + 60; s < end; s += 60) pts.push(s);
+  for (let s = t + 180; s < end; s += 180) pts.push(s);
   pts.push(end);
   const p = pts.map((s) => simPrice(a, s));
   const bar = { time: t, open: p[0], high: Math.max(...p), low: Math.min(...p), close: p[p.length - 1] };
@@ -88,7 +105,7 @@ async function twelveData(a: Asset, key: string): Promise<Series> {
 }
 
 const sim = (a: Asset) =>
-  cached<Series>(`sim:${a.id}`, 2000, async () => ({
+  cached<Series>(`sim:${a.id}`, 3000, async () => ({
     candles: simCandles(a, Math.floor(Date.now() / 1000)),
     source: "sim",
     fetchedAt: Date.now(),

@@ -52,3 +52,41 @@ export function Skeleton({ rows = 4 }: { rows?: number }) {
     </div>
   );
 }
+
+export const INPUT = "w-full min-w-0 rounded border border-line bg-bg px-2 py-1.5 text-sm text-ink outline-none focus:border-ai";
+export const BTN = "inline-flex items-center justify-center gap-1 rounded border border-line px-2.5 py-1.5 text-xs text-ink hover:bg-line disabled:opacity-50";
+
+export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-1 block text-xs text-mut">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+export function Stat({ k, v, cls = "" }: { k: string; v: React.ReactNode; cls?: string }) {
+  return (
+    <div className="min-w-0 rounded border border-line bg-card p-2">
+      <div className="text-[11px] text-mut">{k}</div>
+      <div className={`truncate font-mono text-base ${cls}`}>{v}</div>
+    </div>
+  );
+}
+
+export function Seg<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex flex-wrap rounded border border-line p-0.5">
+      {options.map(([v, text]) => (
+        <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)} className={`rounded px-2 py-1 text-xs ${v === value ? "bg-line text-ink" : "text-mut"}`}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Notice({ tone = "warn", children }: { tone?: "warn" | "bear" | "ai"; children: React.ReactNode }) {
+  const c = { warn: "border-warn/40 bg-warn/10 text-warn", bear: "border-bear/40 bg-bear/10 text-bear", ai: "border-ai/40 bg-ai/10 text-ai" }[tone];
+  return <div role={tone === "bear" ? "alert" : "status"} className={`rounded-lg border p-2 text-xs ${c}`}>{children}</div>;
+}
